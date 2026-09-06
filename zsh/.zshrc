@@ -25,4 +25,4 @@ alias open=xdg-open
 export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"
 
 # Source machine-specific config (not tracked in dotfiles)
-[[ -f "$HOME/.myzshrc" ]] && source "$HOME/.myzshrc"
+[[ -f "$HOME/.myrc.zsh" ]] && source "$HOME/.myrc.zsh"
