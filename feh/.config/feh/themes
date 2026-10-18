@@ -1,0 +1,4 @@
+# Default feh theme — auto-applied to every plain `feh` invocation.
+# Fixed-size window; each image is zoomed to fit as you cycle (no resizing).
+# CLI flags always override these. Change 1600x1000 to resize the window.
+feh --geometry 1600x1000 --scale-down --auto-zoom

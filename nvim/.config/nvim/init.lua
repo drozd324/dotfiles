@@ -7,7 +7,6 @@ vim.g.maplocalleader = " "
 vim.g.have_nerd_font = true
 local map = vim.keymap.set
 vim.o.number = true
---vim.o.relativenumber = true
 vim.o.mouse = "a"
 vim.o.showmode = true
 
@@ -26,8 +25,6 @@ vim.o.signcolumn = "yes" -- Keep signcolumn on by default
 -- Configure how new splits should be opened
 vim.o.splitright = true
 vim.o.splitbelow = true
-
-
 
 -- Disable automatic comment continuation on newline
 vim.api.nvim_create_autocmd("FileType", {
@@ -64,6 +61,10 @@ vim.api.nvim_create_user_command("CacheDelete", function()
 	vim.notify("CacheDelete done", vim.log.levels.INFO)
 end, { desc = "rm -rfv nvim cache/data/state" })
 
+vim.api.nvim_create_user_command("Config", function()
+	vim.cmd("edit " .. vim.fn.stdpath("config") .. "/init.lua")
+end, { desc = "Open nvim config" })
+
 -- Easy switching between source and header (.h and .cpp) files
 map("n", "<leader>h", function()
 	local params = { uri = vim.uri_from_bufnr(0) }
@@ -86,17 +87,17 @@ map("n", "<leader>ld", function()
 end, { desc = "Toggle Lean [D]iagnostics" })
 
 map("n", "<leader>lo", function()
-  local ok, iv = pcall(require("lean.infoview").get_current_infoview)
-  if ok and iv then
-    if iv.window then
-      local new = iv.__orientation_pref == "horizontal" and "vertical" or "horizontal"
-      iv.__orientation_pref = new
-      iv:close()
-      iv:open()
-    else
-      iv:open()
-    end
-  end
+	local ok, iv = pcall(require("lean.infoview").get_current_infoview)
+	if ok and iv then
+		if iv.window then
+			local new = iv.__orientation_pref == "horizontal" and "vertical" or "horizontal"
+			iv.__orientation_pref = new
+			iv:close()
+			iv:open()
+		else
+			iv:open()
+		end
+	end
 end, { desc = "Toggle Lean infoview orientation" })
 
 map("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Exit terminal mode" })
@@ -263,14 +264,6 @@ require("lazy").setup({
 
 			-- See `:help telescope.builtin`
 			local builtin = require("telescope.builtin")
-			--      map('n', '<leader>sh', builtin.help_tags, { desc = '[S]earch [H]elp' })
-			--      map('n', '<leader>sk', builtin.keymaps, { desc = '[S]earch [K]eymaps' })
-			--      map('n', '<leader>sf', builtin.find_files, { desc = '[S]earch [F]iles' })
-			--      map('n', '<leader>ss', builtin.builtin, { desc = '[S]earch [S]elect Telescope' })
-			--      map({ 'n', 'v' }, '<leader>sw', builtin.grep_string, { desc = '[S]earch current [W]ord' })
-			--      map('n', '<leader>sg', builtin.live_grep, { desc = '[S]earch by [G]rep' })
-			--      map('n', '<leader>sd', builtin.diagnostics, { desc = '[S]earch [D]iagnostics' })
-			--      map('n', '<leader>sr', builtin.resume, { desc = '[S]earch [R]esume' })
 			map("n", "<leader>s.", builtin.oldfiles, { desc = '[S]earch Recent Files ("." for repeat)' })
 			map("n", "<leader>sc", builtin.commands, { desc = "[S]earch [C]ommands" })
 			map("n", "<leader><leader>", builtin.buffers, { desc = "[ ] Find existing buffers" })
@@ -287,18 +280,6 @@ require("lazy").setup({
 				callback = function(event)
 					local buf = event.buf
 					-- stylua: ignore start
-
-					--          map('n', 'grr', builtin.lsp_references, { buffer = buf, desc = '[G]oto [R]eferences' })
-					--          map('n', 'gri', builtin.lsp_implementations, { buffer = buf, desc = '[G]oto [I]mplementation' })
-					--          map('n', 'grd',
-					--
-					--          map('n', 'gO', builtin.lsp_document_symbols, { buffer = buf, desc = 'Open Document Symbols' })
-					--          map('n', 'gW', builtin.lsp_dynamic_workspace_symbols, { buffer = buf, desc = 'Open Workspace Symbols' })
-					--
-					--          map('n', 'grt', builtin.lsp_type_definitions, { buffer = buf, desc = '[G]oto [T]ype Definition' })
-
-					--map("n", "gD", vim.lsp.buf.declaration, opts)
-
 					map("n", "gd", builtin.lsp_definitions, { buffer = buf, desc = "[G]oto [D]efinition" })
 					map( "n", "gi", builtin.lsp_implementations, { buffer = buf, desc = "[G]oto [I]mplementation" })
 					map("n", "<leader>rr", builtin.lsp_references, { desc = "Telescope show lsp refs" })
@@ -377,11 +358,11 @@ require("lazy").setup({
 
 						local file = vim.fn.expand("%:p")
 						local all_matcher = 'declRefExpr(to(varDecl(hasName("'
-							.. varname ..
-							'"))), unless(isExpansionInSystemHeader()))'
+							.. varname
+							.. '"))), unless(isExpansionInSystemHeader()))'
 						local write_matcher = 'declRefExpr(to(varDecl(hasName("'
-							.. varname ..
-							'"))), hasParent(anyOf(binaryOperator(isAssignmentOperator()), unaryOperator(anyOf(hasOperatorName("++"), hasOperatorName("--"))))), unless(isExpansionInSystemHeader()))'
+							.. varname
+							.. '"))), hasParent(anyOf(binaryOperator(isAssignmentOperator()), unaryOperator(anyOf(hasOperatorName("++"), hasOperatorName("--"))))), unless(isExpansionInSystemHeader()))'
 
 						local function run(m)
 							return vim.fn.system({ "clang-query", file }, "match " .. m .. "\n")
@@ -425,8 +406,10 @@ require("lazy").setup({
 						end
 
 						if #target == 0 then
-							vim.notify("No " .. (kind == 1 and "write" or "read") .. " refs to '"
-								.. varname .. "'", vim.log.levels.INFO)
+							vim.notify(
+								"No " .. (kind == 1 and "write" or "read") .. " refs to '" .. varname .. "'",
+								vim.log.levels.INFO
+							)
 							return
 						end
 
@@ -441,17 +424,21 @@ require("lazy").setup({
 						vim.fn.setqflist({}, " ", { items = items })
 						require("telescope.builtin").quickfix()
 					end
-					map("<leader>rd", function() refs_by_kind(2) end, "Read references")
-					map("<leader>rw", function() refs_by_kind(1) end, "Write references")
+					map("<leader>rd", function()
+						refs_by_kind(2)
+					end, "Read references")
+					map("<leader>rw", function()
+						refs_by_kind(1)
+					end, "Write references")
 
 					map("<leader>lf", "<cmd>lua vim.lsp.buf.format()<CR>", "Format buffer")
 					map("<leader>lf", "<cmd>lua vim.lsp.buf.format()<CR>", "Format selection", "v")
 					map("<leader>rn", vim.lsp.buf.rename, "Rename")
 					map("<leader>ss", "<cmd>lua vim.lsp.buf.document_symbol()<CR>", "Document symbols")
 				end,
-		})
+			})
 
-		local servers = {
+			local servers = {
 				clangd = {
 					cmd = {
 						"clangd",
@@ -583,18 +570,43 @@ require("lazy").setup({
 
 	{
 		"hedyhli/outline.nvim",
-		width = 33,
-		auto_width = {
-			enabled = false,
-			max_width = 40,
+		opts = {
+			outline_window = {
+				width = 50,
+				-- Whether width is relative to the total width of nvim.
+				-- When relative_width = true, this means take 50% of the total
+				-- screen width for outline window (1/2 of the horizontal space).
+				relative_width = true,
+			},
 		},
-		-- Whether width is relative to the total width of nvim
-		-- When relative_width = true, this means take 33% of the total
-		-- screen width for outline window (1/3 of the horizontal space).
-		relative_width = true,
-		config = function()
-			map("n", "<leader>o", "<cmd>Outline<CR>", { desc = "Toggle Outline" })
-			require("outline").setup({})
+		config = function(_, opts)
+			require("outline").setup(opts)
+			-- Snap any Outline window to half the screen width.
+			local function snap_outline_half()
+				local half = math.ceil(vim.o.columns * 50 / 100)
+				for _, win in ipairs(vim.api.nvim_list_wins()) do
+					local ok, buf = pcall(vim.api.nvim_win_get_buf, win)
+					if ok and vim.bo[buf].filetype == "Outline" then
+						pcall(vim.api.nvim_win_set_width, win, half)
+					end
+				end
+			end
+			-- Toggle, then ensure it opened at half width
+			-- (setup bakes columns only once at startup, which can be stale).
+			map("n", "<leader>o", function()
+				vim.cmd("Outline")
+				vim.schedule(snap_outline_half)
+			end, { desc = "Toggle Outline" })
+			-- Re-snap only when the whole terminal is resized.
+			-- Deliberately NOT on WinEnter/BufWinEnter so manual
+			-- resizes and multi-window layouts are left alone.
+			local grp = vim.api.nvim_create_augroup("OutlineHalfWidth", { clear = true })
+			vim.api.nvim_create_autocmd("VimResized", {
+				group = grp,
+				callback = function()
+					vim.schedule(snap_outline_half)
+				end,
+			})
 		end,
 	},
 

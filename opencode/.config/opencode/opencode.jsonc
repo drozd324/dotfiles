@@ -1,5 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
+  "autoupdate": false,
   // nicely-specified paths: relative to this config, ~/ for home, or owner/repo for git
   "references": {
     "docs": {
@@ -14,5 +15,37 @@
   "skills": {
     "paths": ["~/.config/opencode/skills"]
   },
-  "permission": "allow"
+  "permission": "allow",
+  "provider": {
+    "ollama": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Ollama (local)",
+      "options": {
+        "baseURL": "http://localhost:11434/v1"
+      },
+      "models": {
+        "qwen3:8b": {
+          "name": "Qwen3 8B",
+          "limit": {
+            "context": 32768,
+            "output": 8192
+          }
+        },
+        "llama3.2:3b": {
+          "name": "Llama 3.2 3B",
+          "limit": {
+            "context": 32768,
+            "output": 8192
+          }
+        },
+        "qwen3:1.7b": {
+          "name": "Qwen3 1.7B",
+          "limit": {
+            "context": 32768,
+            "output": 8192
+          }
+        }
+      }
+    }
+  }
 }
