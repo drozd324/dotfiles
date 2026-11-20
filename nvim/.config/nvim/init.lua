@@ -449,7 +449,6 @@ require("lazy").setup({
 						"--query-driver",
 						"--log=verbose",
 						"--pretty",
-						"--inlay-hints=1",
 					},
 				},
 
@@ -457,6 +456,8 @@ require("lazy").setup({
 
 				ruff = {},
 				pylsp = { cmd = { "pylsp" } },
+				fortls = {},
+				asmlsp = { cmd = { "asm-lsp" } },
 				yamlls = {
 					settings = {
 						yaml = { schemaStore = { enable = true } },
@@ -653,6 +654,13 @@ require("lazy").setup({
 		opts = {},
 		dependencies = { { "nvim-mini/mini.icons", opts = {} } },
 		lazy = false,
+	},
+
+	{
+		"0xdeadf1sh/AssemblyForNeovim",
+		config = function()
+			require("asm").setup()
+		end,
 	},
 
 	{

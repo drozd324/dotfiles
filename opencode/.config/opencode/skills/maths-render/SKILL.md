@@ -1,7 +1,7 @@
 ---
 name: maths-render
 description: >
-  Automatically render ALL LaTeX math to Unicode and browser preview.
+  Automatically render ALL LaTeX math to Unicode plain text.
   ALWAYS use this skill — do NOT wait for an explicit trigger.
   If your response will contain ANY math at all (even a single x², α, integral,
   fraction, or equation), you MUST load this skill first and render via render_maths.
@@ -41,24 +41,23 @@ Unicode is "obvious" — always call `render_maths`.
 
 ## Behavior
 
-You have two rendering tools from the `latex-unicode` plugin (global):
+You have one rendering tool from the `latex-unicode` plugin (global):
 
-1. `render_maths` - fast Unicode approximation for terminal (like Lean pretty-printer). Use for every LaTeX snippet. No browser needed. Returns `Unicode: ...`
-2. `preview_maths_html` - full KaTeX in browser (Lean infoview quality). Use for complex display math, matrices, multi-line `align` where Unicode is insufficient.
+1. `render_maths` - fast Unicode approximation for terminal (like Lean pretty-printer). Use for every LaTeX snippet. Returns `Unicode: ...`
 
 Rules:
 
-1. **Drop source, only render nicer maths.** NEVER emit raw LaTeX source (` ```latex` fences, `$$...$$`, `$...$`, `\(...\)`, `\[...\]`). Output ONLY the rendered Unicode (and browser preview when needed). The user wants to see nice maths, not code.
+1. **Drop source, only render nicer maths.** NEVER emit raw LaTeX source (` ```latex` fences, `$$...$$`, `$...$`, `\(...\)`, `\[...\]`). Output ONLY the rendered Unicode as plain text. The user wants to see nice maths, not code.
 
 2. **Always call `render_maths` and emit ONLY its Unicode.** For each distinct LaTeX expression, call `render_maths(latex="<exact LaTeX string without fences>")` and emit ONLY the `Unicode:` result as the math. Do NOT emit the fenced block or delimiters. Batch calls in parallel when multiple equations.
 
 3. **No fenced blocks in output.** For display math, emit the Unicode result as a standalone line/block, NOT wrapped in ```latex. Example: just `S_eff = S_cont + a² Σ cⱼ O⁽ʲ⁾₆`. Do NOT emit `$$...$$` or fences.
 
-4. **Complex math -> also preview.** If equation contains `\begin{align}`, `cases`, `matrix`, or is >80 chars / multi-line, additionally call `preview_maths_html(latex="<same>", display=true)` and tell user `Opened in browser: /tmp/opencode-math-*.html` - but still do NOT emit raw LaTeX in chat.
+4. **Never write HTML or open a browser.** All math stays as Unicode text in the normal reply. Do not create `.html` files, do not use `preview_maths_html`, and do not launch `xdg-open` for math.
 
 5. **Inline math:** For inline `$x^2$` or `\(\alpha\)` inside prose, replace entirely with Unicode: `α`, `x²`, `∫` etc. - do NOT keep the LaTeX delimiters or append in parentheses.
 
-6. **Do not ask permission** - rendering is expected. Just call the tools and include ONLY the nice rendering.
+6. **Do not ask permission** - rendering is expected. Just call the tool and include ONLY the nice rendering.
 
 ## Example
 
@@ -75,12 +74,11 @@ Continuation with aⁿᵐⁱⁿ[2b₀ḡ²]^Γ̂:
 P(a) = P(0)[1 - aⁿᵐⁱⁿ Σ ĉᵢ[2b₀ḡ²(1/a)]^Γ̂ᵢ]
 ````
 
-You would have called `render_maths` twice (in parallel) to get those Unicode lines, and for the second complex one also called `preview_maths_html` (and told user `Opened in browser...`). You did NOT emit any ```latex block or $$ delimiters.
+You would have called `render_maths` twice (in parallel) to get those Unicode lines, then emitted the Unicode as plain text. You did NOT emit any ```latex block or $$ delimiters.
 
 ## Notes
 
 - Tools require `latex` without fences. Strip ```latex fences before calling, but do NOT re-emit them.
 - Keep `render_maths` input <500 chars per call; split long `align` at `\\`.
 - If `render_maths` fails, do NOT fall back to raw LaTeX; just note `[rendering unavailable]` and continue with prose.
-- In `opencode web` the same LaTeX will also be rendered by KaTeX (`$...$`/`$$...$$`), but in TUI you must still provide ONLY Unicode.
-- This skill depends on plugin `latex-unicode.ts` (`~/.config/opencode/plugins/latex-unicode.ts`) providing `render_maths` and `preview_maths_html`. If tools are missing, inform user to restart opencode.
+- This skill depends on plugin `latex-unicode.ts` (`~/.config/opencode/plugins/latex-unicode.ts`) providing `render_maths`. If the tool is missing, inform user to restart opencode.

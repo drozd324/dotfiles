@@ -20,9 +20,23 @@ PS1="%F{cyan}%B%n@%m%f%b "
 export EDITOR="nvim"
 alias vi=nvim
 alias ls='ls -v --color="auto" --time-style=posix-long-iso --group-directories-first'
-alias open=xdg-open
+open() {
+  [[ "${1:-}" == "--" ]] && shift
+  if (( $# == 0 )); then
+    print -u2 'usage: open FILE...'
+    return 2
+  fi
+  local f
+  for f in "$@"; do
+    [[ "$f" == -* ]] && f="./$f"
+    xdg-open "$f" >/dev/null 2>&1 &!
+  done
+}
 
 export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"
 
 # Source machine-specific config (not tracked in dotfiles)
 [[ -f "$HOME/.myrc.zsh" ]] && source "$HOME/.myrc.zsh"
+
+# Added by the Hunk installer (https://hunk.dev)
+export PATH='/home/patryk/.hunk/bin':"$PATH"

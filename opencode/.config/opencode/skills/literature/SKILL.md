@@ -1,23 +1,88 @@
 ---
 name: literature
 description: >
-  Use when the user asks to search for, find, download, or open papers,
-  textbooks, journal articles, preprints, monographs, or academic literature.
-  Downloads the best available PDF and stores it in ~/documents/literature
-  under an appropriate topic directory, then opens it in Firefox.
+  Use when the user asks to search for, find, download, open, or recommend
+  papers, textbooks, journal articles, preprints, monographs, books, websites,
+  courses, tutorials, or the best resources for learning a topic; and also
+  during research-scoping or prior-art discussions: "has this been done
+  before?", "does a tool for X exist?", "is it worth building X?", "what is the
+  state of the art / related work on X?", "who has worked on X?", "would this
+  be novel?". Automatically downloads the best available PDFs into
+  ~/documents/literature under an appropriate topic directory without being
+  asked, writes a citation map, and opens the top resources in Firefox.
+  Triggers on phrases like "best book/resource/website to learn X", "what
+  should I read about X", "recommend a textbook on X", "collect these", and
+  "find the literature on X".
 ---
 
-# Literature downloader
+# Literature and learning-resource downloader
 
-Search for academic literature, download the PDF, file it under
-`~/documents/literature/<topic>/`, and open it in Firefox.
+Search for the requested literature or learning resources, download the best
+available PDFs, file them under `~/documents/literature/<topic>/`, and open the
+top resources in Firefox.
 
 ## When to trigger
 
-- "find/download/get me the paper/book/ article about X"
+- "find/download/get me the paper/book/article about X"
 - "look for and open … (author, title, year)"
 - "get the literature on …", "fetch me the preprint"
-- Any request naming a paper, textbook, or author + topic
+- "find me the best book/resource/website/course/tutorial for learning X"
+- "what should I read to learn X", "recommend a textbook on X"
+- Any request naming a paper, textbook, author + topic, or asking for the best
+  resource to learn a subject
+- Research-scoping / prior-art questions: "has this been done before?", "does a
+  tool for X exist?", "is it worth building X?", "what is the state of the art
+  on X?", "who has worked on X?", "would this be novel?", "find the related
+  work / literature on X"
+
+## Default behavior for recommendations
+
+When the user asks for the best resource(s) to learn something, do **not** just
+reply with links and do **not** ask whether or where to save them. Treat the
+request as a literature request and automatically:
+
+1. Select the 1–3 best resources for the user's actual goal.
+2. Download every resource that has a legitimate PDF into the topic directory.
+3. Record non-PDF resources (websites, courses, videos) in a `resources.md`
+   file in the same topic directory, with title, URL, and one line on why it is
+   included.
+4. Open at most the top 2–3 PDFs in Firefox.
+5. Report the saved paths and any stored URLs.
+
+Only skip downloading a resource if no accessible PDF exists; still store its
+link in `resources.md`.
+
+## Automatic prelude mode (research scoping / prior art)
+
+When the user is scoping a research or engineering idea rather than explicitly
+asking for a download — e.g. "has this been done before?", "does this tool
+exist?", "is it worth building X?", "what is the state of the art on X?",
+"who has worked on X?", "would this be novel?", or any related-work / literature
+survey question — treat it as a literature request too. Do all of the following
+without asking:
+
+1. **Answer first.** Give the short conceptual / prior-art answer the user
+   actually wants. Collection supports the answer; it must not derail it.
+2. **Curate, don't dump.** Identify the 5–15 works that genuinely support or
+   contradict the claims in your answer: foundational papers, the closest prior
+   art, the best review/survey, and canonical software/tool papers. Prefer
+   primary sources and the most recent authoritative survey. Do not pad the
+   list with tangential citations just to hit a count.
+3. **Resolve to PDFs** where a legitimate one exists (see Workflow) and download
+   them into a topic directory named for the research area (e.g.
+   `pde-conditioning`, `uncertainty-quantification`, `graph-neural-networks`).
+4. **Write a citation map** at `~/documents/literature/<topic>/resources.md`
+   (append if it exists). For each entry: full citation, URL/DOI, local
+   filename, and one line stating which part of the answer or which claim it
+   supports. This is what makes the collection reusable as a project prelude.
+5. **Open at most the top 2–3 PDFs** in Firefox.
+6. **Report briefly.** Keep the conceptual answer concise and append a short
+   "Collected" list (or point to `resources.md`) with the saved paths.
+
+If a relevant work is already somewhere under `~/documents/literature`, reuse it
+and record it in the citation map instead of downloading it again. Do not enter
+this mode for ordinary coding tasks that merely name a library, or when the user
+says not to fetch anything.
 
 ## Workflow
 
@@ -69,3 +134,9 @@ Search for academic literature, download the PDF, file it under
   2–3 in Firefox to avoid tab spam.
 - Keep search queries precise: "author title year pdf", plus site hints
   like `arxiv` or the author's institution.
+- Deduplicate before downloading: check the target topic directory for an
+  existing file matching the author/title/year and reuse it.
+- `resources.md` is the canonical bibliography for a topic. Keep it current and
+  one-line-per-entry; add new references instead of rewriting the whole file.
+- Prefer a preprint/author copy over a paywalled publisher PDF, and cite the
+  version actually downloaded.
