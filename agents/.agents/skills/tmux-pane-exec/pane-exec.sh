@@ -128,11 +128,14 @@ pane_busy() {
   [ -f "$busy" ]
 }
 
+# Returns 0 when the pane is idle, 2 when the pane has disappeared. A pane that
+# is merely busy is waited for indefinitely; we never open a second pane just
+# because the dedicated one is still working.
 wait_for_idle() {
   waited=0
   while :; do
     current=$(tmux display-message -p -t "$1" '#{pane_id}' 2>/dev/null || true)
-    [ "$current" = "$1" ] || return 1
+    [ "$current" = "$1" ] || return 2
     ccmd=$(tmux display-message -p -t "$1" '#{pane_current_command}' 2>/dev/null || true)
     if is_shell "$ccmd" && ! pane_busy "$1"; then
       return 0
@@ -142,9 +145,6 @@ wait_for_idle() {
     fi
     sleep 0.2
     waited=$((waited + 1))
-    if [ "$waited" -ge 300 ]; then
-      return 1
-    fi
   done
 }
 
@@ -164,11 +164,14 @@ if [ "$new_pane" = 1 ]; then
   [ -z "$primary" ] && update_state=1
 elif [ -n "$primary" ]; then
   pane=$primary
-  if ! wait_for_idle "$pane"; then
-    echo "pane-exec: pane $primary is unavailable or still busy; running in a new pane" >&2
+  wait_for_idle "$pane"
+  wr=$?
+  if [ "$wr" = 2 ]; then
+    echo "pane-exec: pane $primary disappeared; creating a replacement pane" >&2
     pane=$(split_pane "$primary")
     [ -n "$pane" ] || pane=$(split_pane "$TMUX_PANE")
     [ -n "$pane" ] || run_direct
+    update_state=1
   fi
 else
   pane=$(split_pane "$TMUX_PANE")

@@ -21,11 +21,22 @@ independent commands, and do not call the wrapper manually.
   every later command from that opencode pane.
 - Concurrent calls are serialized with `flock`; a later command waits for
   the pane to become idle instead of opening another pane.
-- If the dedicated pane is closed, or stays busy for more than a minute, a
-  replacement pane is created. Use `--new-pane` to explicitly run in an
-  extra pane for parallel work.
+- If the dedicated pane is merely busy, the wrapper waits for it rather than
+  splitting a new pane. A replacement is only created when the dedicated pane
+  is closed or disappears. Use `--new-pane` to explicitly run in an extra pane
+  for parallel work.
 - A command launched from inside the pane that invokes `pane-exec.sh` runs
   directly in that same pane, so nested calls never split again.
+
+## Command style
+
+Write commands the way you would type them at a prompt: short, single-purpose,
+one action per call. Avoid gluing several steps together with `;`, `&&`, or
+`||`, and avoid giant one-liners such as long `for` loops or a single chain of
+downloads and checks. When a task has several steps, issue several sequential
+`bash` calls and read each result before starting the next. This keeps the pane
+transcript readable and stops one slow or hung step from blocking the shared
+pane (which is the main way an unexpected extra pane could otherwise appear).
 
 ## When parallel panes are acceptable
 

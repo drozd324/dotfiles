@@ -19,7 +19,7 @@ description: >
 
 Search for the requested literature or learning resources, download the best
 available PDFs, file them under `~/documents/literature/<topic>/`, and open the
-top resources in Firefox.
+top resources as tabs in the existing Firefox window.
 
 ## When to trigger
 
@@ -46,7 +46,8 @@ request as a literature request and automatically:
 3. Record non-PDF resources (websites, courses, videos) in a `resources.md`
    file in the same topic directory, with title, URL, and one line on why it is
    included.
-4. Open at most the top 2–3 PDFs in Firefox.
+4. Open at most the top 2–3 PDFs in Firefox, as tabs in the existing window
+   (use `firefox --new-tab`, never a new window).
 5. Report the saved paths and any stored URLs.
 
 Only skip downloading a resource if no accessible PDF exists; still store its
@@ -75,7 +76,8 @@ without asking:
    (append if it exists). For each entry: full citation, URL/DOI, local
    filename, and one line stating which part of the answer or which claim it
    supports. This is what makes the collection reusable as a project prelude.
-5. **Open at most the top 2–3 PDFs** in Firefox.
+5. **Open at most the top 2–3 PDFs** in Firefox, as tabs in the existing window
+   (use `firefox --new-tab`, never a new window).
 6. **Report briefly.** Keep the conceptual answer concise and append a short
    "Collected" list (or point to `resources.md`) with the saved paths.
 
@@ -116,22 +118,30 @@ says not to fetch anything.
    On failure (HTML landing page, 403), try the next source from the
    search results. Use `wget -c` for large files that may resume.
 
-5. **Open in Firefox** (never xdg-open for this user):
+5. **Open in Firefox, reusing an existing window** (never xdg-open for this
+   user). Always pass `--new-tab` and never `--new-window`; run the calls
+   sequentially (not as parallel background jobs) so the first invocation starts
+   Firefox if needed and the rest add tabs to that same window:
    ```bash
-   firefox "<dest>.pdf" & disown
+   firefox --new-tab "<dest>.pdf"
    ```
+   Do not use a bare `firefox "<file>" &` and do not launch several in parallel:
+   a bare or concurrent launch can spawn a fresh window when no instance is up
+   yet. `--new-tab` targets the most recently used existing window and only
+   creates one if Firefox is not running at all.
 
 6. **Report**: full path of the saved file + one line about what it is.
    If nothing downloadable was found, give the best landing/DOI links and
-   open those in Firefox instead.
+   open those with `firefox --new-tab` instead.
 
 ## Notes
 
 - Always create the topic dir with `mkdir -p` before downloading.
 - If the user names specific chapters/pages, still download the whole
   document and mention the chapter locations.
-- Batch: multiple requested papers → download all, open at most the top
-  2–3 in Firefox to avoid tab spam.
+- Batch: multiple requested papers → download all, then open at most the top
+  2–3 in Firefox sequentially with `firefox --new-tab` (tabs in the existing
+  window), to avoid both window spam and tab spam.
 - Keep search queries precise: "author title year pdf", plus site hints
   like `arxiv` or the author's institution.
 - Deduplicate before downloading: check the target topic directory for an

@@ -9,18 +9,23 @@
 
 # Shell commands
 
-Run commands directly with the shell tool. There is no automatic routing of
-commands into tmux panes here (the OpenCode `tmux-pane-exec` plugin is not
-ported to Vibe); unless the user asks otherwise, ordinary direct execution is
-correct.
+These instructions are shared by every LLM CLI, so the execution environment
+depends on which one is running:
+
+- **OpenCode**: when it runs inside tmux, the `tmux-pane-exec` plugin
+  automatically runs every bash tool command in a pane split next to the
+  OpenCode pane. Run commands normally; do not manually send them to tmux.
+  Outside tmux they run directly.
+- **Vibe**: commands run directly with the shell tool; there is no automatic
+  routing into tmux panes (unless the user has the `tmux-pane-exec` Vibe
+  plugin enabled, which behaves like the OpenCode one above).
 
 # References
 
-Portable path shortcuts (imported from OpenCode `references`):
+Portable path shortcuts:
 
 - `docs` → `~/documents` — project docs and notes
 - `dotfiles` → `~/dotfiles` — shell and editor config
 
 When the user (or a task) refers to "the docs" or "my dotfiles", use these
 paths.
-
