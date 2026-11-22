@@ -1,0 +1,13 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "latex-unicode",
+  "version": "1.0.0",
+  "description": "Exposes a render_maths tool that renders LaTeX math to Unicode plain text for the terminal. Port of the OpenCode latex-unicode.ts plugin, packaged as an MCP stdio server; used by the maths-render skill.",
+  "author": { "name": "Patryk" },
+  "extensions": {
+    "ai.mistral.vibe": {
+      "schemaVersion": 1,
+      "displayName": "LaTeX → Unicode"
+    }
+  }
+}

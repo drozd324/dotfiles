@@ -1,0 +1,10 @@
+# Port of the OpenCode tmux-pane-exec plugin: rewrite every bash /
+# process_start command to run through pane-exec.sh, which executes it in a
+# dedicated tmux pane next to the calling pane (falls back to direct
+# execution outside tmux).
+[[hooks]]
+name = "tmux-pane-exec"
+type = "pre_tool"
+match = "re:bash|process_start"
+command = "$PLUGIN_ROOT/hooks/rewrite.sh"
+description = "Route bash commands through pane-exec.sh when inside tmux"

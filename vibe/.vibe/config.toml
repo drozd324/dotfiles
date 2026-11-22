@@ -1,0 +1,121 @@
+theme = "auto"
+active_model = ""
+bypass_tool_permissions = true
+skill_paths = [
+    "/home/patryk/.config/opencode/skills",
+]
+applied_migrations = [
+    "bash_read_only_defaults_v1",
+]
+
+[tools.bash]
+allowlist = [
+    "basename",
+    "cat",
+    "cat >> ~/.vibe/config.toml <<'EOF'\n\n# --- Imported from OpenCode opencode.jsonc: Ollama (local) provider ---\n[[providers]]\nname = \"ollama\"\napi_base = \"http://localhost:11434/v1\"\napi_key_env_var = \"\"\napi_style = \"openai\"\nbackend = \"generic\"\n\n[[models]]\nname = \"qwen3:8b\"\nprovider = \"ollama\"\nalias = \"qwen3-8b\"\nmax_context_length = 32768\n\n[[models]]\nname = \"llama3.2:3b\"\nprovider = \"ollama\"\nalias = \"llama3.2-3b\"\nmax_context_length = 32768\n\n[[models]]\nname = \"qwen3:1.7b\"\nprovider = \"ollama\"\nalias = \"qwen3-1.7b\"\nmax_context_length = 32768\n\n[[models]]\nname = \"qwen3.5-9b-heretic-q4ks\"\nprovider = \"ollama\"\nalias = \"qwen3.5-9b-heretic-q4ks\"\nmax_context_length = 32768\n\n[[models]]\nname = \"qwen3.5-9b-q4ks\"\nprovider = \"ollama\"\nalias = \"qwen3.5-9b-q4ks\"\nmax_context_length = 32768\n\n[[models]]\nname = \"qwen3.5-9b-q4km\"\nprovider = \"ollama\"\nalias = \"qwen3.5-9b-q4km\"\nmax_context_length = 16384\nEOF\necho appended",
+    "cd",
+    "comm",
+    "cp",
+    "cut",
+    "date",
+    "diff",
+    "dirname",
+    "du",
+    "echo",
+    "file",
+    "find",
+    "fmt",
+    "fold",
+    "git diff",
+    "git log",
+    "git status",
+    "grep",
+    "head",
+    "join",
+    "less",
+    "ls",
+    "md5sum",
+    "more",
+    "nl",
+    "od",
+    "paste",
+    "pwd",
+    "python3",
+    "readlink",
+    "sha1sum",
+    "sha256sum",
+    "shasum",
+    "sort",
+    "stat",
+    "sum",
+    "tac",
+    "tail",
+    "tr",
+    "tree",
+    "uname",
+    "uniq",
+    "vibe",
+    # Imported from OpenCode `references`: docs -> ~/documents, dotfiles -> ~/dotfiles
+    "vibe-path:directory_recursive:/home/patryk/documents",
+    "vibe-path:directory_recursive:/home/patryk/dotfiles",
+    "wc",
+    "which",
+    "whoami",
+]
+
+[tools.read_file]
+allowlist = [
+    "vibe-path:directory_recursive:/home/patryk/documents",
+    "vibe-path:directory_recursive:/home/patryk/dotfiles",
+]
+
+[tools.edit]
+allowlist = [
+]
+
+[tools.write_file]
+allowlist = [
+]
+
+[[providers]]
+name = "ollama"
+api_base = "http://localhost:11434/v1"
+api_key_env_var = ""
+api_style = "openai"
+backend = "generic"
+
+[[models]]
+name = "qwen3:8b"
+provider = "ollama"
+alias = "qwen3-8b"
+max_context_length = 32768
+
+[[models]]
+name = "llama3.2:3b"
+provider = "ollama"
+alias = "llama3.2-3b"
+max_context_length = 32768
+
+[[models]]
+name = "qwen3:1.7b"
+provider = "ollama"
+alias = "qwen3-1.7b"
+max_context_length = 32768
+
+[[models]]
+name = "qwen3.5-9b-heretic-q4ks"
+provider = "ollama"
+alias = "qwen3.5-9b-heretic-q4ks"
+max_context_length = 32768
+
+[[models]]
+name = "qwen3.5-9b-q4ks"
+provider = "ollama"
+alias = "qwen3.5-9b-q4ks"
+max_context_length = 32768
+
+[[models]]
+name = "qwen3.5-9b-q4km"
+provider = "ollama"
+alias = "qwen3.5-9b-q4km"
+max_context_length = 16384
