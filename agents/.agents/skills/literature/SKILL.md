@@ -12,7 +12,8 @@ description: >
   asked, writes a citation map, and opens the top resources in Firefox.
   Triggers on phrases like "best book/resource/website to learn X", "what
   should I read about X", "recommend a textbook on X", "collect these", and
-  "find the literature on X".
+  "find the literature on X", and "find the original paper / primary source
+  of a cited work (possibly in the original language)".
 ---
 
 # Literature and learning-resource downloader
@@ -30,6 +31,8 @@ top resources as tabs in the existing Firefox window.
 - "what should I read to learn X", "recommend a textbook on X"
 - Any request naming a paper, textbook, author + topic, or asking for the best
   resource to learn a subject
+- "Find the original paper / primary source of a cited work (possibly in the
+  original language)" — e.g. "find the 1931 Krylov paper in Russian"
 - Research-scoping / prior-art questions: "has this been done before?", "does a
   tool for X exist?", "is it worth building X?", "what is the state of the art
   on X?", "who has worked on X?", "would this be novel?", "find the related
@@ -43,9 +46,11 @@ request as a literature request and automatically:
 
 1. Select the 1–3 best resources for the user's actual goal.
 2. Download every resource that has a legitimate PDF into the topic directory.
-3. Record non-PDF resources (websites, courses, videos) in a `resources.md`
-   file in the same topic directory, with title, URL, and one line on why it is
-   included.
+3. Write a citation map in a `resources.md` file in the same topic directory
+   (append if it exists). Record **every** collected resource — downloaded
+   PDFs and non-PDF resources (websites, courses, videos) alike: full
+   citation, URL/DOI, local filename if downloaded, and one line on why it
+   is included / what question it answers.
 4. Open at most the top 2–3 PDFs in Firefox, as tabs in the existing window
    (use `firefox --new-tab`, never a new window).
 5. Report the saved paths and any stored URLs.

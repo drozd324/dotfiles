@@ -1,8 +1,0 @@
-{
-  "mcpServers": {
-    "latex-unicode": {
-      "command": "python3",
-      "args": ["/home/patryk/.vibe/plugins/latex-unicode/server.py"]
-    }
-  }
-}

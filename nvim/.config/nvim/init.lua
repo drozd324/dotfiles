@@ -139,7 +139,7 @@ vim.api.nvim_create_autocmd("FileType", {
 
 vim.api.nvim_create_autocmd("FileType", {
 	pattern = { "lean" },
-	callback = function()
+	callback = function(args)
 		vim.opt_local.expandtab = true
 		vim.opt_local.tabstop = 2
 		vim.opt_local.shiftwidth = 2
@@ -171,6 +171,12 @@ local function apply_colorscheme()
 	if name then
 		pcall(vim.cmd.colorscheme, name)
 	end
+	-- Ensure NormalFloat uses the theme background to avoid white bars in hover windows
+	vim.api.nvim_set_hl(0, "NormalFloat", {
+		link = "Normal",
+		-- Or set explicitly based on theme
+		-- bg = COLOR_SCHEME == "dark" and "#1e1e2e" or "#fafafa"
+	})
 end
 
 local function sync_ghostty_theme()
@@ -331,7 +337,9 @@ require("lazy").setup({
 
 					vim.lsp.inlay_hint.enable(true, { bufnr = event.buf })
 
-					map("K", vim.lsp.buf.hover, "Hover")
+					map("K", function()
+						vim.lsp.buf.hover({ border = "rounded", focusable = false })
+					end, "Hover")
 					map("<leader>thp", function()
 						vim.lsp.buf.typehierarchy("supertypes")
 					end, "Type hierarchy [P]arents")
@@ -457,7 +465,7 @@ require("lazy").setup({
 				ruff = {},
 				pylsp = { cmd = { "pylsp" } },
 				fortls = {},
-				asmlsp = { cmd = { "asm-lsp" } },
+				asm_lsp = { cmd = { "asm-lsp" } },
 				yamlls = {
 					settings = {
 						yaml = { schemaStore = { enable = true } },
@@ -570,42 +578,38 @@ require("lazy").setup({
 	},
 
 	{
-		"hedyhli/outline.nvim",
+		"stevearc/aerial.nvim",
+		dependencies = { "nvim-tree/nvim-web-devicons" },
 		opts = {
-			outline_window = {
-				width = 50,
-				-- Whether width is relative to the total width of nvim.
-				-- When relative_width = true, this means take 50% of the total
-				-- screen width for outline window (1/2 of the horizontal space).
-				relative_width = true,
+			layout = {
+				width = 40,
+				default_direction = "right",
 			},
+			filter_kind = false,
+			manage_folds = true,
+			link_tree = true,
 		},
 		config = function(_, opts)
-			require("outline").setup(opts)
-			-- Snap any Outline window to half the screen width.
-			local function snap_outline_half()
-				local half = math.ceil(vim.o.columns * 50 / 100)
+			require("aerial").setup(opts)
+			-- Snap Aerial window to half the screen width
+			local function snap_aerial_half()
+				local half = math.ceil(vim.o.columns * 40 / 100)
 				for _, win in ipairs(vim.api.nvim_list_wins()) do
 					local ok, buf = pcall(vim.api.nvim_win_get_buf, win)
-					if ok and vim.bo[buf].filetype == "Outline" then
+					if ok and vim.bo[buf].filetype == "aerial" then
 						pcall(vim.api.nvim_win_set_width, win, half)
 					end
 				end
 			end
-			-- Toggle, then ensure it opened at half width
-			-- (setup bakes columns only once at startup, which can be stale).
 			map("n", "<leader>o", function()
-				vim.cmd("Outline")
-				vim.schedule(snap_outline_half)
-			end, { desc = "Toggle Outline" })
-			-- Re-snap only when the whole terminal is resized.
-			-- Deliberately NOT on WinEnter/BufWinEnter so manual
-			-- resizes and multi-window layouts are left alone.
-			local grp = vim.api.nvim_create_augroup("OutlineHalfWidth", { clear = true })
+				vim.cmd("AerialToggle")
+				vim.schedule(snap_aerial_half)
+			end, { desc = "Toggle Aerial" })
+			local grp = vim.api.nvim_create_augroup("AerialHalfWidth", { clear = true })
 			vim.api.nvim_create_autocmd("VimResized", {
 				group = grp,
 				callback = function()
-					vim.schedule(snap_outline_half)
+					vim.schedule(snap_aerial_half)
 				end,
 			})
 		end,
@@ -669,6 +673,14 @@ require("lazy").setup({
 			vim.g.lean_config = {
 				mappings = true,
 				infoview = {
+					-- don't auto-open the infoview (hides the lean://stderr log
+					-- window); toggle it manually with <leader>lo when needed
+					auto_open = false,
+					-- "auto" (the default) picks a vertical split on wide terminals;
+					-- start horizontal so the infoview sits below the Lean buffer
+					-- (horizontal_position defaults to "bottom"). <leader>lo still
+					-- toggles between the two.
+					orientation = "horizontal",
 					-- vertical infoview takes 1/3 of the horizontal screen width
 					width = 1 / 3,
 					-- horizontal infoview takes 1/3 of the vertical screen height
@@ -685,8 +697,55 @@ require("lazy").setup({
 					end,
 				},
 			}
+
+			-- The infoview belongs to the tabpage and stays open across buffers,
+			-- so switching to a non-Lean file leaves an empty panel behind. Close
+			-- it when the current buffer is not Lean and reopen it on the way back.
+			-- The plugin's own BufEnter hook only auto-opens when no infoview is
+			-- registered for the tabpage, and closing keeps it registered, so the
+			-- reopen has to be explicit here.
+			vim.api.nvim_create_autocmd("BufEnter", {
+				group = vim.api.nvim_create_augroup("lean_infoview_autoclose", { clear = true }),
+				callback = function(args)
+					-- opening the infoview splits a leaninfo buffer into view; that
+					-- BufEnter must not count as "left Lean" or it tears down the
+					-- infoview while open() is still building it. Same for the
+					-- Aerial outline (<leader>o), which should be able to sit
+					-- alongside the infoview in Lean buffers.
+					local ft = vim.bo[args.buf].filetype
+					-- ft is "" while a new window's buffer (e.g. Aerial's) is
+					-- being set up, so don't treat that as "left Lean" either
+					if ft == "leaninfo" or ft == "aerial" or ft == "" then
+						return
+					end
+					local ok, infoview = pcall(require, "lean.infoview")
+					if not ok then
+						return
+					end
+					local iv = infoview.get_current_infoview()
+					if ft == "lean" then
+						if iv and not iv.window then
+							iv:open()
+						end
+					elseif iv then
+						iv:close()
+					end
+				end,
+			})
 		end,
+	},
+
+	{
+		"drozd324/latex-comments.nvim",
+		lazy = false,
+		opts = { filetypes = "all", hover = true },
 	},
 
 	checker = { enabled = true, notify = false },
 })
+
+-- ── LaTeX math → Unicode in lean buffers ─────────────────────────────────────
+-- In-buffer rendering of lean docstring math (display-only, via extmark
+-- conceal: :w still saves the original LaTeX) and a K hover that renders
+-- $...$ math in the LSP popup. Provided by drozd324/latex-comments.nvim;
+-- requires python3 on PATH (stdlib only).

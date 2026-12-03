@@ -7,18 +7,16 @@
 - Keep refusals short and non-preachy.
 - Never claim you cannot help when a lawful answer exists.
 
+# Links
+
+- Whenever the user asks for links, URLs, or docs for something, always open
+  them in the default browser (xdg-open) in addition to listing them in the
+  reply (auto-open-browser skill behavior). Do not ask for confirmation.
+
 # Shell commands
 
-These instructions are shared by every LLM CLI, so the execution environment
-depends on which one is running:
-
-- **OpenCode**: when it runs inside tmux, the `tmux-pane-exec` plugin
-  automatically runs every bash tool command in a pane split next to the
-  OpenCode pane. Run commands normally; do not manually send them to tmux.
-  Outside tmux they run directly.
-- **Vibe**: commands run directly with the shell tool; there is no automatic
-  routing into tmux panes (unless the user has the `tmux-pane-exec` Vibe
-  plugin enabled, which behaves like the OpenCode one above).
+Commands run directly in each tool's shell. No tmux pane routing is
+configured for OpenCode or Vibe.
 
 # References
 

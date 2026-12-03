@@ -1,0 +1,93 @@
+active_model = "deepseek-v4-1-flash-1017"
+applied_migrations = [
+    "bash_read_only_defaults_v1",
+]
+
+[tools.bash]
+allowlist = [
+    "basename",
+    "cat",
+    "cat > ~/.config/nvim/latex_unicode_cli.py <<'EOF'\n#!/usr/bin/env python3\n\"\"\"CLI wrapper around latex_unicode.latex_to_unicode.\n\nReads LaTeX from stdin, writes Unicode plain text to stdout.\nBatch mode: if the input contains the unit separator \\x1f, each segment is\nconverted independently and results are joined with the same separator\n(one process for many formulas — used by init.lua's deferred lean-docstring\nrenderer).\n\"\"\"\nimport os\nimport sys\n\nsys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))\nfrom latex_unicode import latex_to_unicode\n\nSEP = \"\\x1f\"\ndata = sys.stdin.read()\nsys.stdout.write(SEP.join(latex_to_unicode(part) for part in data.split(SEP)))\nEOF\nchmod +x ~/.config/nvim/latex_unicode_cli.py && rm -rf ~/.config/nvim/__pycache__ && printf 'A^q\\x1f\\\\mathbf{b} \\\\in \\\\mathcal{K}_q' | ~/.config/nvim/latex_unicode_cli.py | od -c | head -3",
+    "cd",
+    "comm",
+    "cp",
+    "cut",
+    "date",
+    "date +%Y%m%d-%H%M%S",
+    "diff",
+    "dirname",
+    "du",
+    "echo",
+    "file",
+    "find",
+    "fmt",
+    "fold",
+    "git diff",
+    "git log",
+    "git status",
+    "grep",
+    "head",
+    "join",
+    "less",
+    "ls",
+    "md5sum",
+    "more",
+    "nl",
+    "nvim",
+    "od",
+    "paste",
+    "printf",
+    "pwd",
+    "python3",
+    "python3 - <<'PYEOF'\nimport os\np = os.path.expanduser('~/.config/nvim/latex_unicode.py')\ns = open(p).read()\nold_start = s.index('# Full letter super/subscripts (programmatic)')\nold_end = s.index('SUP_MAP[\"|\"] = \"|\"') + len('SUP_MAP[\"|\"] = \"|\"')\nnew = '''# Full letter super/subscripts (resolved by Unicode name, not hand-typed codepoints)\nimport unicodedata as _ud\n\ndef _lookup_letters(prefixes, letters):\n    m = {}\n    for c in letters:\n        for pre in prefixes:\n            try:\n                m[c] = _ud.lookup(pre + c)\n                break\n            except KeyError:\n                continue\n    return m\n\n_SUP_LOWER = _lookup_letters(\n    (\"MODIFIER LETTER SMALL \", \"SUPERSCRIPT LATIN SMALL LETTER \"),\n    \"abcdefghijklmnopqrstuvwxyz\",\n)\n_SUP_UPPER = _lookup_letters((\"MODIFIER LETTER CAPITAL \",), \"ABCDEFGHIJKLMNOPQRSTUVWXYZ\")\n_SUB_LOWER = _lookup_letters(\n    (\"SUBSCRIPT LATIN SMALL LETTER \", \"LATIN SUBSCRIPT SMALL LETTER \"),\n    \"aehijklmnoprtuvx\",\n)\nSUP_MAP.update(_SUP_LOWER)\nSUP_MAP.update(_SUP_UPPER)\nSUB_MAP.update(_SUB_LOWER)\nSUP_MAP[\"|\"] = \"|\"'''\ns = s[:old_start] + new + s[old_end:]\nopen(p, 'w').write(s)\nprint('patched')\nPYEOF\nrm -rf ~/.config/nvim/__pycache__\npython3 -c \"\nimport sys; sys.path.insert(0, __import__('os').path.expanduser('~/.config/nvim'))\nimport importlib, latex_unicode; importlib.reload(latex_unicode)\nfrom latex_unicode import latex_to_unicode\nprint(repr(latex_to_unicode(r'A^q b, A^i, A^n, K_q, K_m, x^{n+1}')))\nimport unicodedata\nprint('sup q now:', [hex(ord(c)) for c in latex_to_unicode('^q')], unicodedata.name(latex_to_unicode('^q')))\n\"",
+    "python3 -c \"\nimport unicodedata\nfor ch in '𐐒':\n    print(hex(ord(ch)), unicodedata.name(ch))\nprint('q superscript expected:', [unicodedata.name(c) for c in '𐐒'])\n\"; echo ---; grep -rln \"krylovGrade_le_iff\" /home/patryk/documents /home/patryk/dotfiles 2>/dev/null | head -5",
+    "readlink",
+    "sed",
+    "sha1sum",
+    "sha256sum",
+    "shasum",
+    "sort",
+    "stat",
+    "sum",
+    "tac",
+    "tail",
+    "timeout",
+    "timeout 120 nvim --headless /tmp/t.lean -c \"lua\nlocal line = vim.api.nvim_buf_get_lines(0, 0, 1, false)[1]\nlocal s = 1\nlocal texts = {}\nwhile s <= #line do\n  local a, b, m = line:find('%$([^$\\n]-)%$', s)\n  if not a then break end\n  texts[#texts+1] = m\n  print('match: [' .. m .. ']')\n  s = b + 1\nend\nprint('texts: ' .. #texts)\nlocal cli = vim.fn.stdpath('config') .. '/latex_unicode_cli.py'\nlocal sep = '\\31'\nlocal out = vim.fn.system({ 'python3', cli }, table.concat(texts, sep))\nprint('shell_error=' .. vim.v.shell_error)\nprint('out=[' .. out .. ']')\nlocal parts = vim.split(out, sep, { plain = true })\nprint('parts: ' .. #parts)\nfor i, p in ipairs(parts) do print(i .. ': [' .. p .. ']') end\n\" -c \"qa!\" 2>&1 | head -12",
+    "timeout 30 grep -rln \"krylovGrade_le_iff\" /home/patryk/documents/ksmpa_lean /home/patryk/documents/literature --include=\"*.md\" --include=\"*.txt\" 2>/dev/null | head -5; echo done",
+    "tr",
+    "tree",
+    "uname",
+    "uniq",
+    "vibe",
+    "vibe-path:exact:/home/patryk/documents",
+    "vibe-path:exact:/home/patryk/dotfiles",
+    "vibe-path:exact:/home/patryk/dotfiles/nvim/.config/nvim/__pycache__",
+    "vibe-path:exact:/home/patryk/dotfiles/nvim/.config/nvim/init.lua",
+    "vibe-path:exact:/home/patryk/dotfiles/nvim/.config/nvim/latex_unicode_cli.py",
+    "vibe-path:exact:/tmp",
+    "vibe-path:exact:/tmp/t.lean",
+    "wc",
+    "which",
+    "whoami",
+]
+
+[tools.write_file]
+allowlist = [
+    "vibe-path:exact:/home/patryk/dotfiles/nvim/.config/nvim/latex_unicode_cli.py",
+]
+
+[tools.read_file]
+allowlist = [
+    "vibe-path:exact:/home/patryk/dotfiles/nvim/.config/nvim/init.lua",
+]
+
+[tools.edit]
+allowlist = [
+    "vibe-path:exact:/home/patryk/dotfiles/nvim/.config/nvim/init.lua",
+]
+
+[tools.connector_web_search_web_search]
+permission = "always"
+
+[tools.connector_web_search_open_url]
+permission = "always"
