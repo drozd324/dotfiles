@@ -14,7 +14,7 @@
     }
   },
   "skills": {
-    "paths": ["~/.config/opencode/skills"]
+    "paths": ["~/dotfiles/agents/.agents/skills"]
   },
   "permission": "allow",
   "provider": {

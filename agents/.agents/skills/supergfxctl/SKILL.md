@@ -11,7 +11,7 @@ description: Use when user interacts with GPU modes on ASUS ROG G14/G15 or any s
 
 - ASUS ROG Zephyrus G14 GA402RJ, BIOS GA402RJ.319, `linux-g14 7.1.4-arch1-1`, KDE Plasma Wayland (`plasmalogin`/`kwin_wayland` on `tty2`).
 - AMD Ryzen 9 6900HS (8C/16T) + **iGPU Radeon 680M 0x1681 REMBRANDT** (`07:00.0`, `dri/card2`, `renderD129`, 12CU 2400MHz, 512MB carveout + ~7.9GiB shared) + **dGPU RX 6700S 0x73EF NAVI23 DIMGREY_CAVEFISH** (`03:00.0` via `01:00.0->02:00.0` PCIe switch, 28CU 2435MHz, 8192MB GDDR6, `dri/card0`, `renderD128`, `gfx1032`).
-- No S3 - only `s2idle`. s2idle firmware re-enables dGPU on battery wake even in `Integrated`, which caused repeated freezes (`~/documents/sleep-issue/README.md`).
+- No S3 - only `s2idle`. s2idle firmware re-enables dGPU on battery wake even in `Integrated`, which caused repeated freezes (`~/documents/projects/sleep-issue/README.md`).
 
 ## Modes (`supergfxctl -s`)
 
@@ -67,7 +67,7 @@ Config: `/etc/supergfxd.conf:always_reboot=false` (set true to force reboot on e
 `/usr/lib/systemd/system-sleep/force-igpu` (current: debounced, `sleep 2` pre/post settle):
 
 - `pre suspend 2s` + `post resume 2s` settle lets `680M` rings + `kwin_wayland` stabilize.
-- **Only** does `Vfio->Integrated` dance after `hibernate` (`[[ $2 == hibernate ]] || exit 0`). Previous version did it after every `s2idle` resume (`+4s Switching gfx mode to Vfio`, `GPU posting now...`, BAR reassignment) while kwin was compositing on `680M` -> `Fence fallback`/`Pageflip timed out` freeze every battery wake (`~/documents/sleep-issue` log 2026-08-24 09:44). Backup `force-igpu.orig-20260824` must stay `0644` (not `0755` executable) or it fires again.
+- **Only** does `Vfio->Integrated` dance after `hibernate` (`[[ $2 == hibernate ]] || exit 0`). Previous version did it after every `s2idle` resume (`+4s Switching gfx mode to Vfio`, `GPU posting now...`, BAR reassignment) while kwin was compositing on `680M` -> `Fence fallback`/`Pageflip timed out` freeze every battery wake (`~/documents/projects/sleep-issue` log 2026-08-24 09:44). Backup `force-igpu.orig-20260824` must stay `0644` (not `0755` executable) or it fires again.
 
 Verify after wake:
 ```bash

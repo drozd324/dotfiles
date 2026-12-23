@@ -1,4 +1,4 @@
-active_model = "mistral-large-4-0"
+active_model = "mistral-5-0-flash"
 bypass_tool_permissions = true
 applied_migrations = [
     "bash_read_only_defaults_v1",
@@ -6,21 +6,31 @@ applied_migrations = [
 compaction_reasoning_limit_tokens = 2000
 api_retry_max_elapsed_time = 60.0
 api_stream_idle_timeout = 90.0
+theme = "ansi-dark"
+show_dangerous_directory_warning = false
 
 [[models]]
 thinking = "off"
 alias = "deepseek-v4-1-flash-1017"
 
 [[models]]
+thinking = "off"
+alias = "mistral-medium-latest"
+
+[[models]]
 thinking = "low"
 alias = "mistral-large-4-0"
 
 [[models]]
-thinking = "off"
-alias = "mistral-medium-latest"
+thinking = "high"
+alias = "mistral-5-0-flash"
 
 [tools.bash]
 permission = "always"
+allowlist_extra = [
+    "env -u GIT_PAGER -u PAGER -u LESS -u HUNK_TEXT_PAGER git diff",
+    "env -u GIT_PAGER -u PAGER -u LESS -u HUNK_TEXT_PAGER git show",
+]
 
 [tools.write_file]
 allowlist = [

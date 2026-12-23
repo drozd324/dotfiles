@@ -51,11 +51,11 @@ or use `--new-pane` for the follow-up work.
 The wrapper lives next to this file:
 
 ```bash
-~/.config/opencode/skills/tmux-pane-exec/pane-exec.sh 'COMMAND'
-~/.config/opencode/skills/tmux-pane-exec/pane-exec.sh --detach 'COMMAND'
-~/.config/opencode/skills/tmux-pane-exec/pane-exec.sh --new-pane 'COMMAND'
-~/.config/opencode/skills/tmux-pane-exec/pane-exec.sh --direct 'COMMAND'
-~/.config/opencode/skills/tmux-pane-exec/pane-exec.sh --timeout 30 'COMMAND'
+~/.agents/skills/tmux-pane-exec/pane-exec.sh 'COMMAND'
+~/.agents/skills/tmux-pane-exec/pane-exec.sh --detach 'COMMAND'
+~/.agents/skills/tmux-pane-exec/pane-exec.sh --new-pane 'COMMAND'
+~/.agents/skills/tmux-pane-exec/pane-exec.sh --direct 'COMMAND'
+~/.agents/skills/tmux-pane-exec/pane-exec.sh --timeout 30 'COMMAND'
 ```
 
 Normally do **not** call it manually: the plugin already wraps `bash` tool

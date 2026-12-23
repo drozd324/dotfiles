@@ -1,0 +1,75 @@
+palette = "cyan"
+add_newline = false
+
+format = "$username$hostname ${custom.arch} "
+right_format = "$git_branch${custom.git_dirty}$status$jobs$cmd_duration$time"
+
+[palettes.cyan]
+main = "cyan"
+bright = "bright-cyan"
+dim = "bright-black"
+err = "red"
+dirty = "yellow"
+
+[username]
+show_always = true
+style_user = "bold fg:main"
+style_root = "bold fg:err"
+format = "[$user]($style)"
+
+[hostname]
+ssh_only = false
+format = "[@$hostname]($style)"
+style = "bold fg:main"
+
+[git_branch]
+symbol = ""
+format = "  [$branch]($style)"
+style = "fg:main"
+
+[git_status]
+disabled = true
+
+[custom.git_dirty]
+when = "git status --porcelain 2>/dev/null | grep -q ."
+symbol = " *"
+format = "[$symbol]($style)"
+style = "bold fg:dirty"
+
+[status]
+disabled = false
+format = "  [exit $status]($style)"
+style = "bold fg:err"
+
+[jobs]
+symbol = ""
+format = "  [jobs $number]($style)"
+style = "fg:main"
+number_threshold = 1
+symbol_threshold = 1
+
+[custom.arch]
+command = "uname -m"
+when = true
+format = "[$output]($style)"
+style = "fg:dim"
+
+[cmd_duration]
+min_time = 500
+show_milliseconds = false
+format = "  [$duration]($style)"
+style = "fg:dim"
+
+[time]
+disabled = false
+format = "  [$time]($style)"
+time_format = "%H:%M:%S"
+style = "fg:dim"
+
+[character]
+success_symbol = ""
+error_symbol = ""
+vimcmd_symbol = ""
+vimcmd_replace_one_symbol = ""
+vimcmd_replace_symbol = ""
+vimcmd_visual_symbol = ""

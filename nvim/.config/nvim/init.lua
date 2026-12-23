@@ -20,6 +20,41 @@ end)
 vim.o.undofile = true
 vim.o.ignorecase = true -- Case-insensitive searching UNLESS \C or one or more capital letters in the search term
 vim.o.smartcase = true
+-- * / # on a non-keyword char (e.g. ∏, ∑, ⊢: iskeyword can't hold them) search for
+-- that exact character instead of failing.
+-- The cursor is located by character count: although nvim_win_get_cursor returns a
+-- byte offset, col('.') counts characters (not bytes) for the redraw/`normal!`
+-- cursor -- e.g. on "(∏" both report 1 while the byte offset is 0.
+local function star_search(backward)
+	local line = vim.api.nvim_get_current_line()
+	local pos = vim.api.nvim_win_get_cursor(0)
+	local charidx = vim.fn.strchars(line:sub(1, pos[2]))
+	local c = vim.fn.strcharpart(line, charidx, 1)
+	-- \k, not charclass(): iskeyword lists only single-byte chars, so Greek letters
+	-- (which still take a keyword pattern) would be misdetected
+	if c ~= "" and vim.fn.match(c, "^\\k$") >= 0 then
+		vim.cmd("normal! " .. (backward and "#" or "*"))
+	else
+		-- searchpos() with a byte column never matches a multibyte char starting at
+		-- that byte, so use search() and read the column back off the cursor
+		-- \C: "∑" counts as uppercase, so smartcase would otherwise ignorecase-match
+		local pat = "\\C" .. vim.fn.escape(c, "\\")
+		-- install the pattern even when there is no other match: * also highlights
+		-- (and n repeats) the occurrences of the char under the cursor
+		vim.fn.setreg("/", pat)
+		vim.o.hlsearch = true
+		if vim.fn.search(pat, backward and "bW" or "W") == 0 then
+			-- only one occurrence in the buffer: there is nowhere to jump
+			vim.notify("No other " .. c .. " in this buffer", vim.log.levels.INFO)
+		end
+	end
+end
+map("n", "*", function()
+	star_search(false)
+end, { desc = "Search word/char under cursor" })
+map("n", "#", function()
+	star_search(true)
+end, { desc = "Search word/char under cursor (backward)" })
 vim.o.signcolumn = "yes" -- Keep signcolumn on by default
 
 -- Configure how new splits should be opened
@@ -259,6 +294,16 @@ require("lazy").setup({
 		},
 		config = function()
 			require("telescope").setup({
+				defaults = {
+					layout_strategy = "vertical",
+					layout_config = {
+						vertical = {
+							width = 0.9,
+							height = 0.9,
+							preview_height = 0.5,
+						},
+					},
+				},
 				extensions = {
 					["ui-select"] = { require("telescope.themes").get_dropdown() },
 				},
@@ -461,6 +506,16 @@ require("lazy").setup({
 				},
 
 				ts_ls = {}, -- JavaScript / TypeScript language server
+
+				rust_analyzer = {
+					settings = {
+						["rust-analyzer"] = {
+							check = { invocationLocation = "root" },
+							cargo = { allFeatures = true },
+							procMacro = { enable = true },
+						},
+					},
+				},
 
 				ruff = {},
 				pylsp = { cmd = { "pylsp" } },
