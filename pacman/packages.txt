@@ -1,6 +1,3 @@
-# All explicitly installed packages (official repos + AUR).
-# Update:   pacman -Qqe > packages.txt
-# Restore:  yay -S --needed $(grep -v "^#" packages.txt)   # install yay first if missing
 7zip
 amd-ucode
 amdgpu_top

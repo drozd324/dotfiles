@@ -1,14 +1,7 @@
 #!/usr/bin/env python3
-"""latex-unicode MCP stdio server for Vibe.
-
-Port of the OpenCode latex-unicode.ts plugin: exposes a `render_maths` tool
-that renders LaTeX math to Unicode plain text for terminal display.
-Stdlib only; implements the MCP stdio transport (newline-delimited JSON-RPC).
-"""
 import json
 import re
 import sys
-
 GREEK = {
     "\\alpha": "α", "\\beta": "β", "\\gamma": "γ", "\\delta": "δ",
     "\\epsilon": "ε", "\\varepsilon": "ε", "\\zeta": "ζ", "\\eta": "η",
@@ -20,7 +13,6 @@ GREEK = {
     "\\Lambda": "Λ", "\\Xi": "Ξ", "\\Pi": "Π", "\\Sigma": "Σ",
     "\\Phi": "Φ", "\\Psi": "Ψ", "\\Omega": "Ω",
 }
-
 SUP_MAP = {
     "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵",
     "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹", "+": "⁺", "-": "⁻",
@@ -32,10 +24,7 @@ SUB_MAP = {
     "=": "₌", "(": "₍", ")": "₎", " ": "", "a": "ₐ", "e": "ₑ", "i": "ᵢ",
     "o": "ₒ", "u": "ᵤ", "n": "ₙ", "x": "ₓ",
 }
-
-# Full letter super/subscripts (resolved by Unicode name, not hand-typed codepoints)
 import unicodedata as _ud
-
 def _lookup_letters(prefixes, letters):
     m = {}
     for c in letters:
@@ -46,7 +35,6 @@ def _lookup_letters(prefixes, letters):
             except KeyError:
                 continue
     return m
-
 _SUP_LOWER = _lookup_letters(
     ("MODIFIER LETTER SMALL ", "SUPERSCRIPT LATIN SMALL LETTER "),
     "abcdefghijklmnopqrstuvwxyz",
@@ -64,15 +52,10 @@ SUB_MAP.update(_SUB_UPPER)
 SUB_MAP.update({"β": "ᵦ", "γ": "ᵧ", "ρ": "ᵨ", "φ": "ᵩ", "χ": "ᵪ"})
 SUP_MAP["|"] = "|"
 SUB_MAP["|"] = "|"
-# operators have no superscript form: keep them as-is (R^{n \times n} -> ℝⁿ×ⁿ)
 for _c in "×·±∓≤≥≠≈→←⇒⇔∈∉⊆⊂∪∩⊗⊕∘∗":
     SUP_MAP[_c] = _c
     SUB_MAP[_c] = _c
-
-# Unary / binary operators, functions and spacing commands. Longest names are
-# applied first so \min never leaks out as "min" and \in never eats \int.
 OPS = {
-    # functions with an upright (not italic) name
     "\\arccos": "arccos", "\\arcsin": "arcsin", "\\arctan": "arctan",
     "\\argmax": "argmax", "\\argmin": "argmin", "\\sinh": "sinh",
     "\\cosh": "cosh", "\\tanh": "tanh", "\\coth": "coth", "\\sin": "sin",
@@ -84,9 +67,7 @@ OPS = {
     "\\deg": "deg", "\\hom": "hom", "\\End": "End", "\\Aut": "Aut",
     "\\rank": "rank", "\\tr": "tr", "\\Var": "Var", "\\Cov": "Cov",
     "\\Pr": "Pr", "\\sgn": "sgn", "\\arg": "arg", "\\mod": "mod", "\\bmod": "mod",
-    # calligraphic / blackboard capitals (`\R`, `\N`, `\C`)
     "\\R": "ℝ", "\\N": "ℕ", "\\Z": "ℤ", "\\Q": "ℚ", "\\C": "ℂ", "\\PP": "ℙ",
-    # operators and relations
     "\\leqslant": "≤", "\\geqslant": "≥", "\\subseteq": "⊆", "\\supseteq": "⊇",
     "\\nsubseteq": "⊈", "\\nsupseteq": "⊉", "\\sqsubseteq": "⊑",
     "\\sqsupseteq": "⊒", "\\subset": "⊂", "\\supset": "⊃", "\\notin": "∉",
@@ -103,12 +84,10 @@ OPS = {
     "\\Vert": "‖", "\\lfloor": "⌊", "\\rfloor": "⌋", "\\lceil": "⌈",
     "\\rceil": "⌉", "\\top": "⊤", "\\bot": "⊥", "\\aleph": "ℵ",
     "\\ocomplement": "ᶜ", "\\ell": "ℓ", "\\hbar": "ℏ", "\\Re": "ℜ", "\\Im": "ℑ",
-    # big operators
     "\\bigsqcup": "⨆", "\\bigsqcap": "⨅", "\\coprod": "∐", "\\iint": "∬",
     "\\iiint": "∭", "\\bigcap": "⋂", "\\bigcup": "⋃", "\\bigoplus": "⨁",
     "\\bigotimes": "⨂", "\\bigodot": "⨀", "\\prod": "∏", "\\sum": "Σ",
     "\\oint": "∮", "\\int": "∫",
-    # arrows / symbols that clash with the relation pass
     "\\mapsto": "↦", "\\longmapsto": "⟼", "\\to": "→", "\\rightarrow": "→",
     "\\leftarrow": "←", "\\otimes": "⊗", "\\oplus": "⊕", "\\ominus": "⊖",
     "\\odot": "⊙", "\\partial": "∂", "\\nabla": "∇", "\\infty": "∞",
@@ -123,13 +102,11 @@ OPS = {
     "\\wedge": "∧", "\\vee": "∨", "\\models": "⊨", "\\vdash": "⊢", "\\dashv": "⊣",
     "\\doteq": "≐", "\\setminus": "∖", "\\cup": "∪", "\\cap": "∩",
     "\\in": "∈", "\\ni": "∋", "\\cong": "≅",
-    # delimiters that carry their own name (no \\left/\\right needed)
     "\\lVert": "‖", "\\rVert": "‖", "\\lvert": "|", "\\rvert": "|",
     "\\lfloor": "⌊", "\\rfloor": "⌋", "\\lceil": "⌈", "\\rceil": "⌉",
     "\\lgroup": "⟮", "\\rgroup": "⟯", "\\lmoustache": "⎰", "\\rmoustache": "⎱",
     "\\ulcorner": "⌜", "\\urcorner": "⌝", "\\llcorner": "⌞", "\\lrcorner": "⌟",
     "\\ulcorner": "⌜",
-    # more relations / arrows
     "\\nrightarrow": "↛", "\\nleftarrow": "↚", "\\nRightarrow": "⇏",
     "\\nLeftarrow": "⇍", "\\nleftrightarrow": "↮", "\\leftrightarrows": "⇆",
     "\\rightleftarrows": "⇄", "\\rightrightarrows": "⇉", "\\leftleftarrows": "⇇",
@@ -163,26 +140,18 @@ OPS = {
     "\\iint": "∬", "\\iiint": "∭", "\\idotsint": "∫⋯∫",
     "\\Box": "□", "\\blacksquare": "■", "\\lozenge": "◊",
     "\\bigstar": "★", "\\ast": "∗",
-    # punctuation / misc
     "\\colon": ":", "\\coloneqq": ":=", "\\choose": " choose",
     "\\iff": "⇔", "\\therefore": "∴", "\\because": "∵", "\\square": "□",
     "\\checkmark": "✓", "\\cdotp": "·", "\\bullet": "∙",
-    # spacing / line breaking
     "\\quad": "  ", "\\qquad": "    ", "\\enspace": " ", "\\thinspace": " ",
     "\\,": " ", "\\;": " ", "\\:": " ", "\\!": "", "\\ ": " ", "~": " ",
     "\\{": "{", "\\}": "}",
 }
-
-# Control symbols (backslash + one non-letter) that are just escaped literals:
-# \{ \} \% \$ \# \& \_ must survive the brace/underscore cleanup.
 _ESCAPES = {"\\{": "{", "\\}": "}", "\\%": "%", "\\$": "$", "\\#": "#",
             "\\&": "&", "\\_": "_"}
-
 _WORDS = {}
 _WORDS.update(GREEK)
 _WORDS.update(OPS)
-# Letter-named commands only: the control symbols (\,, \;, \{ ...) belong to
-# the spacing / escape passes, and key "~" would add an empty alternative.
 _words_re = re.compile(
     r"\\("
     + "|".join(
@@ -192,12 +161,7 @@ _words_re = re.compile(
     )
     + r")(?![A-Za-z])"
 )
-
 _FENCES = re.compile(r"\\[()\[\]]")
-
-# Script / double-struck / fraktur font maps (programmatic, with Unicode holes).
-# `holes` is keyed by LETTER, not by the codepoint it would have occupied:
-# \mathbb{R} must give ℝ and \mathbb{N} must give ℕ, not both ℝ.
 def _font(base, holes, lower_base=None):
     m = {}
     for i, c in enumerate("ABCDEFGHIJKLMNOPQRSTUVWXYZ"):
@@ -206,54 +170,31 @@ def _font(base, holes, lower_base=None):
         for i, c in enumerate("abcdefghijklmnopqrstuvwxyz"):
             m[c] = chr(lower_base + i)
     return m
-
 CAL = _font(0x1D49C, {"B": "ℬ", "E": "ℰ", "F": "ℱ", "H": "ℋ",
                       "I": "ℐ", "L": "ℒ", "M": "ℳ", "R": "ℛ"}, 0x1D4B6)
 BB = _font(0x1D538, {"C": "ℂ", "H": "ℍ", "N": "ℕ", "P": "ℙ", "Q": "ℚ", "R": "ℝ", "Z": "ℤ"}, 0x1D552)
 FRK = _font(0x1D504, {"C": "ℭ", "H": "ℌ", "I": "ℑ", "R": "ℜ", "Z": "ℨ"})
-
-
 def latex_to_unicode(src: str) -> str:
     s = src
-
-    # Escaped literals (\{ \% \$ \# \& \_) must not be touched by the
-    # brace / subscript cleanup below, so hide them first.
     for k, v in _ESCAPES.items():
         s = s.replace(k, "\x01" + str(ord(v)) + "\x02")
-
-    # Commands that only decorate their neighbour must go before the word
-    # pass and before \mathrm protection, which would swallow their braces.
     s = re.sub(r"\\[nt]?o?limits(?![A-Za-z])", "", s)
     s = re.sub(r"\\pmod\s*\{([^{}]*)\}", r"(mod \1)", s)
     s = re.sub(r"\\pmod\s+([A-Za-z0-9]+)", r"(mod \1)", s)
     s = re.sub(r"\\bmod\b|\\mod\b", "mod", s)
     s = re.sub(r"\\(?:substack|boxed)\s*\{([^{}]*)\}", r"\1", s)
-
-    # \mathrm{...} keeps letters upright: protect the words so a following
-    # subscript is not swallowed (x_{\mathrm{e}}, \mathrm{d}^2x).
     s = re.sub(
         r"\\(?:mathrm|operatorname\*?|mathop|mathbf|mathit|mathsf|mathtt|text)\s*\{([^{}]*)\}",
         lambda m: "\x03" + m.group(1) + "\x04",
         s,
     )
-
-    # Greek + operators / functions / relations: one boundary-aware pass,
-    # longest name first, so \le never eats the start of \left / \leqslant
-    # and \in never eats \int.
-    # Structured commands first: the generic word pass below would strip
-    # their backslash (\\begin{aligned} -> "beginaligned").
     s = re.sub(r"\\begin\{[^}]*\}|\\end\{[^}]*\}", "", s)
     s = re.sub(r"\\binom\s*\{([^{}]*)\}\s*\{([^{}]*)\}", r"(\1 choose \2)", s)
-
     s = _words_re.sub(lambda m: _WORDS.get("\\" + m.group(1), m.group(1)), s)
-
     s = re.sub(r"\\(?:left|right|big[lrm]?|Big[lrm]?|bigg[lrm]?)\b", "", s)
     s = re.sub(r"\\left[.()\[\]|]", "", s)
     s = re.sub(r"\\right[.()\[\]|]", "", s)
     s = _FENCES.sub("", s)
-
-    # Accents: the combining character is applied to the next single symbol.
-    # \overline / \underline get their own Unicode span character.
     s = re.sub(r"\\overline\s*\{([^{}]*)\}", lambda m: "".join(c + "\u0305" for c in m.group(1)), s)
     s = re.sub(r"\\underline\s*\{([^{}]*)\}", lambda m: "".join(c + "\u0332" for c in m.group(1)), s)
     for cmd, comb in ((r"\hat", "\u0302"), (r"\widehat", "\u0302"), (r"\bar", "\u0304"),
@@ -263,42 +204,26 @@ def latex_to_unicode(src: str) -> str:
                       (r"\grave", "\u0300"), (r"\mathring", "\u030a")):
         s = re.sub(re.escape(cmd) + r"\s*\{([^{}])\}", lambda m, c=comb: m.group(1) + c, s)
         s = re.sub(re.escape(cmd) + r"\s*([A-Za-z])", lambda m, c=comb: m.group(1) + c, s)
-
-
     s = re.sub(r"\\mathbf\{([^}]*)\}", r"\1", s)
     s = re.sub(r"\\boldsymbol\{([^}]*)\}", r"\1", s)
     s = re.sub(r"\\mathcal\{([^}]*)\}", lambda m: "".join(CAL.get(c, c) for c in m.group(1)), s)
     s = re.sub(r"\\mathbb\{([^}]*)\}", lambda m: "".join(BB.get(c, c) for c in m.group(1)), s)
     s = re.sub(r"\\mathfrak\{([^}]*)\}", lambda m: "".join(FRK.get(c, c) for c in m.group(1)), s)
-    # \mathbb{1} is the indicator, not a double-struck digit
     s = s.replace("\\mathbb{1}", "\x051\x06")
     s = re.sub(r"\\text\{([^}]*)\}", r"\1", s)
-
     s = s.replace("\x051\x06", "1")
-
-    # \not<relation> negates the relation; unmapped relations become plain
-    # words first so \not\equiv still finds "≡"
     s = re.sub(r"\\not\s*([^\s{])", lambda m: {
         "=": "≠", "<": "≮", ">": "≯", "≡": "≢", "≈": "≉", "∈": "∉",
         "∋": "∌", "⊂": "⊄", "⊃": "⊅", "⊆": "⊈", "⊇": "⊉", "∣": "∤",
         "∥": "∦", "∼": "≁", "≅": "≇", "≤": "≰", "≥": "≱",
     }.get(m.group(1), m.group(1)), s)
-
-    # Fractions: \frac{a}{b} -> (a)/(b); run twice for nested fracs
     s = re.sub(r"\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}", r"(\1)/(\2)", s)
     s = re.sub(r"\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}", r"(\1)/(\2)", s)
-    # Inline \frac12 -> 1/2 and \frac ab -> a/b (bare single tokens)
     s = re.sub(r"\\[dt]?frac(\d)(\d)", r"\1/\2", s)
     s = re.sub(r"\\[dt]?frac\s*([A-Za-z0-9])\s+([A-Za-z0-9])(?![A-Za-z0-9])", r"\1/\2", s)
     s = re.sub(r"\\[dt]?frac\s*([A-Za-z0-9])(?![A-Za-z0-9{])", r"\1", s)
-
-    # sqrt, boxed
     s = re.sub(r"\\sqrt\s*\[([^\]]*)\]\s*\{([^{}]*)\}", r"√[\1](\2)", s)
     s = re.sub(r"\\sqrt\s*\{([^{}]*)\}", r"√(\1)", s)
-
-    # Subscript / superscript. Mapped through the raiser/lowerer lambdas so
-    # every Greek letter, operator and already-converted symbol also works
-    # (ν², ℝⁿ, a_{i+1}, x^{\top}).
     def _up(chunk):
         out = []
         for c in chunk:
@@ -308,7 +233,6 @@ def latex_to_unicode(src: str) -> str:
             else:
                 out.append(r)
         return "".join(out)
-
     def _down(chunk):
         out = []
         for c in chunk:
@@ -318,42 +242,28 @@ def latex_to_unicode(src: str) -> str:
             else:
                 out.append(r)
         return "".join(out)
-
     def _script(chunk, pick):
-        """One mapped char is raised/lowered; anything else (3ᵢ, eff, ∞) is
-        already the right size at this position, so keep it inline instead of
-        spelling out ^(...) per char (S_{\\text{eff}} -> S_eff)."""
         chars = list(chunk)
         if not chars:
             return ""
         if len(chars) == 1:
             return pick(chars[0]) if pick(chars[0]) is not None else chars[0]
         return "".join(pick(c) if pick(c) is not None else c for c in chars)
-
     s = re.sub(r"\^\{([^{}]*)\}", lambda m: _script(m.group(1), SUP_MAP.get), s)
     s = re.sub(r"\^([A-Za-z0-9|=+()\-])", lambda m: _script(m.group(1), SUP_MAP.get), s)
     s = re.sub(r"_\{([^{}]*)\}", lambda m: _script(m.group(1), SUB_MAP.get), s)
     s = re.sub(r"_([A-Za-z0-9|=+()\-])", lambda m: _script(m.group(1), SUB_MAP.get), s)
-
-    # Clean up braces, collapse whitespace
     s = re.sub(r"[{}]", "", s)
     s = re.sub(r"\\(?:quad|qquad)\b", " ", s)
     s = re.sub(r"\\[,;:]", " ", s)
     s = re.sub(r"\\!", "", s)
     s = s.replace("~", " ")
     s = re.sub(r"\s+", " ", s)
-
-    # alignment, line breaks
     s = s.replace("&", "  ")
     s = s.replace("\\\\", "\n")
-
-    # restore protected upright words / escaped literals
     s = s.replace("\x03", "").replace("\x04", "")
     s = re.sub(r"\x01(\d+)\x02", lambda m: chr(int(m.group(1))), s)
-
     return s.strip()
-
-
 TOOLS = [
     {
         "name": "render_maths",
@@ -375,13 +285,10 @@ TOOLS = [
         },
     }
 ]
-
-
 def handle(msg):
     method = msg.get("method")
     mid = msg.get("id")
     params = msg.get("params") or {}
-
     if method == "initialize":
         return {
             "jsonrpc": "2.0",
@@ -406,7 +313,7 @@ def handle(msg):
             try:
                 uni = latex_to_unicode(latex)
                 text = "LaTeX: %s\nUnicode: %s" % (latex, uni)
-            except Exception as exc:  # pragma: no cover
+            except Exception as exc:
                 return {
                     "jsonrpc": "2.0",
                     "id": mid,
@@ -432,8 +339,6 @@ def handle(msg):
             "error": {"code": -32601, "message": "method not found: %s" % method},
         }
     return None
-
-
 def main() -> None:
     for line in sys.stdin:
         line = line.strip()
@@ -449,7 +354,5 @@ def main() -> None:
         if resp is not None:
             sys.stdout.write(json.dumps(resp) + "\n")
             sys.stdout.flush()
-
-
 if __name__ == "__main__":
     main()

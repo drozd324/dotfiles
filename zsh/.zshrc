@@ -35,13 +35,10 @@ open() {
 
 export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"
 
-# Source machine-specific config (not tracked in dotfiles)
 [[ -f "$HOME/.myrc.zsh" ]] && source "$HOME/.myrc.zsh"
 
-# Added by the Hunk installer (https://hunk.dev)
 export PATH='/home/patryk/.hunk/bin':"$PATH"
 
-# ─────────── Prompt: Starship when available, simple fallback otherwise ───────────
 RPROMPT=''
 
 if command -v starship >/dev/null 2>&1; then

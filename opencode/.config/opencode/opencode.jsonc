@@ -2,7 +2,6 @@
   "$schema": "https://opencode.ai/config.json",
   "instructions": ["/home/patryk/.config/opencode/AGENTS.md"],
   "autoupdate": false,
-  // nicely-specified paths: relative to this config, ~/ for home, or owner/repo for git
   "references": {
     "docs": {
       "path": "~/documents",
@@ -46,9 +45,6 @@
             "output": 8192
           }
         },
-        // Tuned for this laptop's RX 6700S 8 GB: MTP + flash attention + q8 KV cache, 100% GPU.
-        // Q4_K_S: 32K context, MTP depth 1. Q4_K_M: 16K context, MTP depth 2.
-        // Heretic-abliterated Qwen3.5 9B (llmfan46 Ultra-Uncensored-Heretic Q4_K_S).
         "qwen3.5-9b-heretic-q4ks": {
           "name": "Qwen3.5 9B Heretic Q4_K_S (RX 6700S, 32K)",
           "attachment": false,
