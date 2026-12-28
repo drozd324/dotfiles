@@ -10,6 +10,7 @@ bright = "bright-cyan"
 dim = "bright-black"
 err = "red"
 dirty = "yellow"
+branch = "#F5D3B3"
 
 [username]
 show_always = true
@@ -25,7 +26,7 @@ style = "bold fg:main"
 [git_branch]
 symbol = ""
 format = "  [$branch]($style)"
-style = "fg:main"
+style = "fg:branch"
 
 [git_status]
 disabled = true
@@ -58,12 +59,6 @@ style = "fg:dim"
 min_time = 500
 show_milliseconds = false
 format = "  [$duration]($style)"
-style = "fg:dim"
-
-[time]
-disabled = false
-format = "  [$time]($style)"
-time_format = "%H:%M:%S"
 style = "fg:dim"
 
 [character]

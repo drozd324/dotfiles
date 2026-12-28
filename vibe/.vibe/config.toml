@@ -25,6 +25,10 @@ alias = "mistral-large-4-0"
 thinking = "high"
 alias = "mistral-5-0-flash"
 
+[[models]]
+thinking = "low"
+alias = "zai-glm-5-3-flash"
+
 [tools.bash]
 permission = "always"
 allowlist_extra = [
